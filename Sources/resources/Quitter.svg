@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+<!-- Quitter • Q de verre, levier court • 26/12/2026 -->
+<defs>
+ <linearGradient id="o" x1=".2" y1="0" x2=".8" y2="1">
+ <stop stop-color="#35e4db"/><stop offset=".38" stop-color="#09acee"/><stop offset=".76" stop-color="#1762f2"/><stop offset="1" stop-color="#3120b8"/>
+ </linearGradient>
+ <linearGradient id="i" x1=".3" y1="1" x2=".65" y2="0">
+ <stop stop-color="#57dfff"/><stop offset=".5" stop-color="#1572f0"/><stop offset="1" stop-color="#004bb8"/>
+ </linearGradient>
+ <linearGradient id="t" x1=".2" y1=".1" x2=".95" y2=".84">
+ <stop stop-color="#12abae"/><stop offset=".34" stop-color="#50f8e6"/><stop offset=".69" stop-color="#1bc8fa"/><stop offset="1" stop-color="#0886f5"/>
+ </linearGradient>
+<radialGradient id="knob" cx=".35" cy=".2" r=".8"><stop stop-color="#fff"/><stop offset="1" stop-color="#a1fffa"/></radialGradient></defs>
+<circle cx="30" cy="30" r="21.5" stroke="url(#o)" stroke-width="12" fill="none"/>
+<path fill="url(#i)" d="M9 34C9 11 38 6 46 22C35 7 11 16 15 34C19 49 37 50 45 37C40 54 11 55 9 34"/>
+<path fill="#fff" opacity=".52" d="M4 28A26 26 0 0 1 54 20C45 0 9 0 4 28"/>
+<g transform="rotate(45 46 46)">
+ <rect x="31" y="41" width="31" height="12" rx="6" fill="#141b8c" opacity=".52"/>
+ <rect x="31" y="40" width="31" height="11" rx="5.5" fill="url(#t)"/>
+ <rect x="32" y="40.6" width="29" height="9.6" rx="4.8" fill="none" stroke="#bbffff" stroke-width=".8" opacity=".68"/>
+ <circle cx="56" cy="45.5" r="3.7" fill="url(#knob)"/>
+</g></svg>
