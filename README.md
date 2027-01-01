@@ -2,6 +2,8 @@
 
 Quitter minimizes or closes Windows apps after a period of inactivity. Set a timer for each app. Switch back to an app and its timer resets.
 
+![Quitter 3 on Windows 11 with separate timers for each app. Chrome is minimized after 15 minutes, while Terminal is protected from closing.](.github/images/quitter-windows.png)
+
 ## Downloads for Windows 11
 
 **The Rust installer replaces Quitter 2.13.1 on the same Windows account.** Use a separate test account if you want to keep your current installation.
