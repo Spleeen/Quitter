@@ -1,17 +1,23 @@
 # Quitter
 
-**Quitter automatically minimizes or closes Windows apps you haven’t used in a while.** Drag an app shortcut onto the list, pick an action and set a timer. Switch back to the app and its timer starts over.
+**Let Windows tidy up as you work.** Quitter minimizes or closes apps you’ve stopped using. Give each app its own timer and keep the windows you need within reach.
 
 **[Download Quitter 2.13.1](https://github.com/Spleeen/Quitter/releases/download/v2.13.1/Quitter.2.13.1.msi)** for Windows x64 (unsigned preview) | [Release notes](https://github.com/Spleeen/Quitter/releases/tag/v2.13.1)
 
-Say you’re filing an expense report in Chrome. You’ve found the receipt and checked the total. Five minutes later, Calculator closes on its own. After ten minutes, File Explorer minimizes, ready for the next receipt.
+## Set a timer for each app
+
+You’ve checked a receipt in Calculator and gone back to your expense report in Chrome. Five minutes later, Calculator closes. After ten minutes, File Explorer minimizes, ready for the next receipt.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/quitter-dark-en.png">
   <img src=".github/quitter-light-en.png" alt="Chrome is active. Calculator will close in 2 minutes and 8 seconds, and File Explorer will minimize in 6 minutes and 42 seconds.">
 </picture>
 
-Use **Minimize** for work you’ll come back to. **Close** sends a normal close request, so apps can still ask you to save changes.
+Drag a shortcut onto the list and choose a delay. Switching back to an app resets its timer.
+
+- **Minimize** keeps your place on the taskbar. Some apps can also minimize to the notification area.
+- **Close** lets apps ask you to save your changes.
+- **Pause all rules** keeps everything in place during a presentation. Click the same button to resume.
 
 ## Let Quitter add new apps
 
@@ -23,6 +29,10 @@ Prefer to choose every app yourself? Uncheck **Automatically add apps with high 
   <source media="(prefers-color-scheme: dark)" srcset=".github/settings-dark-en.png">
   <img src=".github/settings-light-en.png" width="520" alt="Quitter settings with automatic app detection enabled, a 500 MB memory threshold and a 10-minute delay.">
 </picture>
+
+## Set it up once
+
+In **Settings**, choose whether Quitter opens when you sign in. The interface is available in English and French. Choose **Light**, **Dark** or **Follow system** to match your Windows theme.
 
 [Report an issue](https://github.com/Spleeen/Quitter/issues) | [Build from source](CONTRIBUTING.md#build-on-windows)
 
