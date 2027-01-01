@@ -1,41 +1,54 @@
 # Quitter pour Windows
 
-![Logo de Quitter](Sources/resources/Quitter.svg)
+**Réduisez automatiquement les fenêtres que vous laissez de côté.** Par exemple, réduisez le Bloc-notes après 15 minutes, l’Explorateur après 10 minutes et fermez la Calculatrice après 5 minutes. Chaque application suit sa propre règle.
 
-**Une règle par application pour garder un bureau dégagé.** Après le délai choisi, Quitter réduit la fenêtre inactive ou lui demande de se fermer. La réduction constitue le choix par défaut. Les règles, la recherche d’applications et la récupération des icônes fonctionnent sur le PC, sans compte, sans IA et sans service distant.
+[**Télécharger Quitter 2.13.1 pour Windows x64**](https://github.com/Spleeen/Quitter/releases/tag/v2.13.1) / [Installation](Build/README.md) / [English](#english)
 
-**Windows x64** / **Français et anglais** / [Historique des versions](CHANGELOG.md) / [Installation](Build/README.md) / [Sécurité](SECURITY.md)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/quitter-dark.png">
+  <img src=".github/quitter-light.png" width="750" alt="Liste de démonstration de Quitter. La Calculatrice se fermera dans 2 min 08 s et l’Explorateur sera réduit dans 6 min 42 s.">
+</picture>
 
 ## Essayer en une minute
 
-1. Installer le fichier MSI de la version souhaitée, puis ouvrir **Quitter** depuis le menu Démarrer.
-2. Déposer sur la liste un raccourci local `.lnk` ou un fichier `.exe`. Le **+** affiche les applications détectées. L’icône de dossier permet de choisir un programme.
-3. Choisir **1 min** et **Réduire** pour un essai sur une fenêtre sans travail en cours. Passer sur une autre application. Revenir au premier plan avant l’échéance relance le délai.
-4. Ajuster le délai. La croix d’une ligne retire uniquement sa règle. La croix de la fenêtre range Quitter dans la zone de notification. Un clic sur son icône permet de le rouvrir.
+1. Déposez un raccourci ou un fichier `.exe` sur la liste. Le bouton **+** affiche aussi les applications détectées.
+2. Choisissez **1 min** et **Réduire**, puis passez à une autre fenêtre.
+3. La fenêtre se réduit au bout d’une minute. Si vous y revenez entre-temps, le décompte repart de zéro.
 
-## Choisir une action
+**Fermer** envoie une demande de fermeture normale. L’application peut vous proposer d’enregistrer votre travail. Pour un appel ou un téléchargement en cours, préférez **Réduire**.
 
-| Action | Effet |
-| --- | --- |
-| Réduire | Laisse le programme ouvert dans la barre des tâches. |
-| Zone de notification | Utilise le comportement natif de Windows Terminal ou de qBittorrent lorsque leur réglage le permet. |
-| Fermer | Envoie une demande de fermeture normale à la fenêtre. Une boîte de dialogue de sauvegarde peut rester ouverte. |
+<details>
+<summary><strong>Réglages et raccourcis</strong></summary>
 
-Les applications web Chrome sont reconnues par leur identifiant local. Une demande de fermeture vise uniquement la fenêtre web vérifiée. Le navigateur lui-même, Steam et Epic restent protégés. Les téléchargements, les appels et le travail non enregistré ne sont pas tous détectables. Préférer **Réduire** en cas de doute. La réduction ne garantit aucune économie de mémoire.
+Ouvrez les paramètres avec `Ctrl+,` pour changer la langue, le thème ou le délai par défaut. L’ajout automatique selon la mémoire utilisée est facultatif.
 
-## Utilisation quotidienne
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/settings-dark.png">
+  <img src=".github/settings-light.png" width="464" alt="Paramètres de Quitter en français. Le délai par défaut est fixé à dix minutes.">
+</picture>
 
-- `Ctrl+F` sélectionne la recherche de la fenêtre active. `Échap` efface la recherche et ramène à la liste.
-- `Maj` et `Ctrl` permettent de sélectionner plusieurs lignes. `F2` modifie le délai, `Entrée` ouvre la cellule active et `Suppr` retire les règles sélectionnées.
-- Un clic sur un en-tête trie les règles. On peut déplacer les lignes et les colonnes, ajuster la largeur et annuler une opération de déplacement avec `Échap`.
-- `Ctrl+,` ou la roue dentée ouvre les paramètres. Le français et le thème du système sont sélectionnés lors du premier lancement. L’anglais, les thèmes clair et sombre, le démarrage automatique, le délai de 1 à 10 080 minutes et la détection selon la mémoire y sont disponibles.
-- **Pause** suspend les actions. Une reprise redémarre les délais. Pour arrêter le programme, ouvrir le menu de son icône de notification et choisir **Quitter complètement**.
+- `Ctrl+F` recherche une application. `Échap` efface la recherche.
+- `Maj` et `Ctrl` sélectionnent plusieurs règles. `F2` modifie leur délai. `Suppr` les retire.
+- La croix de la fenêtre range Quitter dans la zone de notification. Pour l’arrêter, ouvrez le menu de son icône et choisissez **Quitter complètement**.
 
-Le nom visible privilégie un raccourci lié à la même cible, puis les métadonnées locales. Un suffixe de copie peut disparaître sans changer l’identité technique. Deux raccourcis portant le même nom peuvent désigner deux programmes distincts. Les lecteurs réseau et les raccourcis dont la cible nécessite une connexion ne sont pas pris en charge.
+</details>
 
-Quitter ne retire automatiquement une règle qu’en présence d’indices concordants de désinstallation. Un programme portable absent d’un lecteur amovible ou une application web sans fenêtre ne suffit pas. Pour chaque règle retirée, les données précédentes restent dans `removed`. Un nouvel ajout récupère le délai sans réactiver une fermeture automatique.
+<details>
+<summary><strong>Fonctionnement et limites</strong></summary>
 
-## Compiler et tester
+Les règles restent sur le PC. Quitter fonctionne hors ligne, sans compte. Les raccourcis réseau ne sont pas pris en charge.
+
+- **Zone de notification** utilise le réglage de Windows Terminal ou de qBittorrent quand celui-ci le permet.
+- Pour une application web Chrome, **Fermer** vise uniquement la fenêtre identifiée. Chrome lui-même, Steam et Epic restent protégés.
+- **Pause** suspend les actions. La reprise relance les délais. Réduire une fenêtre ne garantit pas une baisse de mémoire.
+- Si une désinstallation est confirmée, Quitter retire la règle. Un nouvel ajout récupère le délai sans réactiver une fermeture automatique.
+
+[Installation, désinstallation et retour arrière](Build/README.md) / [Signaler un problème de sécurité](SECURITY.md)
+
+</details>
+
+<details>
+<summary><strong>Compiler et tester</strong></summary>
 
 L’installation du MSI ne nécessite aucun outil de développement. Pour contribuer, utiliser PowerShell 7.3 ou ultérieur et MSYS2 UCRT64 avec Clang, les outils de ressources GNU, Qt 6 Base et les bibliothèques de [Dependencies.json](Sources/Dependencies.json). Les versions distribuées et les empreintes des DLL y sont consignées.
 
@@ -49,18 +62,16 @@ Le script compile en C++20, vérifie les DLL, intègre les notices et lance des 
 
 [Instructions de test et de contribution](CONTRIBUTING.md) / [Composants et licences](THIRD_PARTY.md)
 
-## Licence et soutien
-
-Quitter est gratuit. Toutes les fonctions sont accessibles sans compte ni paiement. Pour aider le projet, [signaler un problème reproductible](CONTRIBUTING.md) ou proposer une amélioration. Aucun achat ni abonnement ne débloque de fonction.
-
-Le code original, les scripts et les tests de Quitter sont distribués sous [GNU GPL version 3 uniquement](LICENSE) (`GPL-3.0-only`). Les personnes qui redistribuent une version modifiée doivent préserver les droits des destinataires et donner accès au code source correspondant selon les conditions de la licence. Le logiciel est fourni sans garantie dans les limites prévues par la loi.
-
-Les textes et illustrations originaux de Nicolas Richard sont disponibles sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Les ressources graphiques intégrées au programme sont également utilisables sous sa licence GPL. Les [composants tiers](THIRD_PARTY.md) conservent leurs licences respectives.
+</details>
 
 ## English
 
-Quitter minimizes inactive Windows apps after a delay you choose. Drag a local shortcut or executable onto the list, or use **+** to pick an app. Set a short delay, choose **Minimize**, then switch windows. **Close** sends a normal request to the selected window and never terminates the process. Use **Settings** (`Ctrl+,`) to select English. The app runs locally. Close its main window to keep it in the notification area. Right-click its tray icon and choose **Exit Quitter** to stop it.
+Quitter automatically minimizes or closes inactive windows on Windows x64. Drag an app shortcut onto the list, choose **Minimize** and set a delay. Switching back resets the timer. **Close** asks the window to close normally. Quitter runs offline.
 
-[Installation and rollback](Build/README.md) / [Contributing](CONTRIBUTING.md) / [Security](SECURITY.md)
+[Download the MSI](https://github.com/Spleeen/Quitter/releases/tag/v2.13.1) and press `Ctrl+,` to switch from French to English. [Installation and rollback](Build/README.md) / [Security](SECURITY.md)
 
-Quitter is free to use. Contributions are optional and never unlock features. Original code, scripts and tests are licensed under [GPL-3.0-only](LICENSE), without warranty to the extent allowed by law. Original documentation and illustrations by Nicolas Richard are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Artwork bundled with the application is also offered under the software license. [Third-party terms](THIRD_PARTY.md) still apply.
+---
+
+[Historique](CHANGELOG.md) / [Contribuer](CONTRIBUTING.md) / [Code, scripts et tests sous GPL-3.0-only](LICENSE) / [Composants tiers](THIRD_PARTY.md)
+
+Documentation et illustrations originales de Nicolas Richard sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les illustrations intégrées au programme sont également disponibles sous GPL-3.0-only. Les icônes des logiciels illustrés restent la propriété de leurs titulaires.
