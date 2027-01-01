@@ -1,8 +1,20 @@
 # Contribuer à Quitter
 
+## Build on Windows
+
+Use PowerShell 7.3 or later and MSYS2 UCRT64 with Clang, GNU windres, Qt 6 Base and the [pinned dependencies](Sources/Dependencies.json).
+
+```powershell
+cd Sources
+./Compiler.ps1 -Outils 'C:\msys64\ucrt64\bin' -VerifierDependances
+./Compiler.ps1 -Outils 'C:\msys64\ucrt64\bin'
+```
+
+The script verifies the DLLs, builds the app in `Sources/out/bin` and runs the desktop tests in isolation.
+
 ## Reproduire les essais
 
-1. Vérifier les dépendances et lancer `./Compiler.ps1` dans `Sources` comme indiqué dans le [README](README.md). Le script teste la version optimisée sur un bureau Windows privé. Les profils et fenêtres de test sont isolés.
+1. Vérifier les dépendances et lancer `./Compiler.ps1` dans `Sources` comme indiqué ci-dessus. Le script teste la version optimisée sur un bureau Windows privé. Les profils et fenêtres de test sont isolés.
 2. Pour relancer les tests sur une version installée, compiler une seule fois le petit lanceur situé dans `Sources/tests` avec Clang UCRT64. Depuis `Sources`, lancer les commandes ci-dessous dans PowerShell.
 3. Vérifier la dernière ligne et le code retour. `Native desktop test 0` indique le succès de la suite. Les évènements synthétiques ne remplacent pas un essai à la souris.
 
