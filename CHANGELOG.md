@@ -2,6 +2,13 @@
 
 Les changements sont regroupés par version selon [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Cet historique commence aux versions dont les changements ont pu être vérifiés.
 
+## Unreleased — Rust 3.0.0-alpha.2
+
+- Menus follow Quitter’s theme. Hovering over a remove button or the search field’s clear button highlights it.
+- **Settings → Appearance → Show tooltips** turns hints on. They are off by default. Screen reader descriptions remain available.
+- **Default idle time** applies to new apps. The memory threshold sits under automatic app detection and is available only when detection is on.
+- The search caret is vertically centered. The app picker no longer labels every installed app as “Installed”.
+
 ## 2.13.1 - 29/12/2026
 
 ### Corrections

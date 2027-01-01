@@ -11,6 +11,7 @@ mod icons;
 mod model;
 mod paint;
 mod platform;
+mod popup;
 mod runtime;
 mod ui;
 use engine::{Action, State};
@@ -114,6 +115,10 @@ unsafe fn warning(h: HWND, s: &str) {
     );
 }
 unsafe extern "system" fn dispatch(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT {
+    // Menu messages re-enter the window procedure while Ui is borrowed.
+    if matches!(m, WM_MEASUREITEM | WM_DRAWITEM) && w == 0 && l != 0 && popup::handle(m, l) {
+        return 1;
+    }
     if m == WM_ERASEBKGND {
         return 1;
     }

@@ -28,6 +28,10 @@ pub enum Hit {
     About,
     Bar,
 }
+pub const SETTINGS_HEIGHT: i32 = 470;
+pub const FOOTER: i32 = SETTINGS_HEIGHT - 52;
+pub const FIELD_Y: [i32; 7] = [54, 98, 218, 340, 370, 290, 146];
+pub const FIELD_ORDER: [usize; 7] = [0, 1, 6, 2, 5, 3, 4];
 pub struct View {
     pub keyboard: bool,
     hints: Option<Hints>,
@@ -46,6 +50,7 @@ pub struct View {
     pub marker: Option<i32>,
     pub start: bool,
     pub auto: bool,
+    pub tips: bool,
     pub threshold: u64,
     pub delay: u32,
     original: (u32, bool, bool),
@@ -91,6 +96,7 @@ impl View {
             marker: None,
             start,
             auto: c.auto,
+            tips: c.tips,
             threshold: c.threshold,
             delay: c.delay,
             original: (c.theme, c.en, start),
@@ -219,7 +225,7 @@ impl View {
                 };
             }
             Page::Settings => {
-                if (374..406).contains(&y) {
+                if (FOOTER..FOOTER + 32).contains(&y) {
                     return if (24..24 + self.about_rect(c.en)).contains(&x) {
                         About
                     } else if (self.ok_rect(c.en)..374).contains(&x) {
@@ -231,15 +237,15 @@ impl View {
                     };
                 }
                 if (24..440).contains(&x) {
-                    return match y {
-                        54..=89 if x >= 228 => Field(0),
-                        98..=133 if x >= 228 => Field(1),
-                        180..=204 => Field(2),
-                        246..=270 => Field(3),
-                        278..=313 if x >= 228 && self.auto => Field(4),
-                        322..=357 if x >= 228 => Field(5),
-                        _ => None,
-                    };
+                    for k in FIELD_ORDER {
+                        let check = matches!(k, 2 | 3 | 6);
+                        if (check || x >= 228)
+                            && (k != 4 || self.auto)
+                            && (FIELD_Y[k]..FIELD_Y[k] + if check { 24 } else { 36 }).contains(&y)
+                        {
+                            return Field(k);
+                        }
+                    }
                 }
                 return None;
             }
@@ -330,9 +336,9 @@ impl View {
         let (x, y, width, value, numeric) = match self.page {
             Page::Settings => {
                 if self.focus == Hit::Field(4) {
-                    (239, 286, 174, self.threshold.to_string(), true)
+                    (239, FIELD_Y[4] + 8, 174, self.threshold.to_string(), true)
                 } else {
-                    (239, 330, 174, self.delay.to_string(), true)
+                    (239, FIELD_Y[5] + 8, 174, self.delay.to_string(), true)
                 }
             }
             Page::Delay => (28, 50, 250, self.delay.to_string(), true),
@@ -363,6 +369,26 @@ impl View {
         self.editing = true;
         self.edit_font = paint::font(self.dpi, 12, false, false);
         SendMessageW(self.edit, WM_SETFONT, self.edit_font as usize, 1);
+        // Match the native caret and text baseline to the centre of the painted field.
+        let dc = GetDC(self.edit);
+        if !dc.is_null() {
+            let prev = SelectObject(dc, self.edit_font);
+            let mut metrics = TEXTMETRICW::default();
+            if GetTextMetricsW(dc, &mut metrics) != 0 {
+                let height = metrics.tmHeight;
+                SetWindowPos(
+                    self.edit,
+                    null_mut(),
+                    self.px(x),
+                    self.px(y + 10) - (height + 1) / 2,
+                    self.px(width.max(12)),
+                    height,
+                    SWP_NOZORDER | SWP_NOACTIVATE,
+                );
+            }
+            SelectObject(dc, prev);
+            ReleaseDC(self.edit, dc);
+        }
         SendMessageW(self.edit, EM_SETLIMITTEXT, if numeric { 5 } else { 512 }, 0);
         SetFocus(self.edit);
         SendMessageW(self.edit, EM_SETSEL, 0, -1);
@@ -392,31 +418,6 @@ impl Drop for Ui {
             DeleteObject(self.edit_brush);
         }
     }
-}
-unsafe fn menu(h: HWND, x: i32, y: i32, list: &[(u32, &str, bool, bool)]) -> u32 {
-    let p = CreatePopupMenu();
-    if p.is_null() {
-        return 0;
-    }
-    for &(id, s, checked, enabled) in list {
-        let f = if id == 0 { MF_SEPARATOR } else { MF_STRING }
-            | if checked { MF_CHECKED } else { 0 }
-            | if enabled { 0 } else { MF_GRAYED };
-        AppendMenuW(p, f, id as usize, wide(s).as_ptr());
-    }
-    let mut pt = POINT { x, y };
-    ClientToScreen(h, &mut pt);
-    let id = TrackPopupMenu(
-        p,
-        TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_NONOTIFY,
-        pt.x,
-        pt.y,
-        0,
-        h,
-        null(),
-    ) as u32;
-    DestroyMenu(p);
-    id
 }
 impl Ui {
     pub unsafe fn new(h: HWND, c: Config, test: bool) -> Self {
@@ -502,7 +503,7 @@ impl Ui {
             return;
         }
         let (title, w, h) = match page {
-            Page::Settings => (self.tr("Paramètres", "Settings"), 464, 426),
+            Page::Settings => (self.tr("Paramètres", "Settings"), 464, SETTINGS_HEIGHT),
             Page::Pick => (self.tr("Ajouter des applications", "Add apps"), 560, 550),
             Page::Delay => (self.tr("Délai", "Delay"), 308, 144),
             _ => return,
@@ -578,6 +579,13 @@ impl Ui {
                     return false;
                 }
                 self.c.auto = v.auto;
+                self.c.tips = v.tips;
+                for view in &mut self.views {
+                    view.tips = v.tips;
+                    if let Some(hints) = &mut view.hints {
+                        hints.hover("");
+                    }
+                }
                 self.c.threshold = v.threshold;
                 self.c.delay = v.delay;
                 self.save()
@@ -668,7 +676,7 @@ impl Ui {
                 .collect();
             items.push((0, "", false, true));
             items.push((10081, self.tr("Personnalisé…", "Custom…"), false, true));
-            match menu(v.hnd, x, y, &items) {
+            match popup::show(v.hnd, x, y, self.dark, &items) {
                 0 => {}
                 10081 => self.open(v, Page::Delay),
                 n => self.apply(&v.selected, Some(n), None),
@@ -699,7 +707,7 @@ impl Ui {
                 selected().all(|r| r.action == Action::Close),
                 allow,
             ));
-            let a = match menu(v.hnd, x, y, &items) {
+            let a = match popup::show(v.hnd, x, y, self.dark, &items) {
                 1 => Action::Minimize,
                 2 => Action::Tray,
                 3 if allow => Action::Close,
@@ -858,10 +866,11 @@ impl Ui {
             }
             Hit::Field(k) => match k {
                 0 => {
-                    let id = menu(
+                    let id = popup::show(
                         v.hnd,
                         v.px(228),
                         v.px(90),
+                        self.dark,
                         &[
                             (
                                 1,
@@ -880,10 +889,11 @@ impl Ui {
                     }
                 }
                 1 => {
-                    let id = menu(
+                    let id = popup::show(
                         v.hnd,
                         v.px(228),
                         v.px(134),
+                        self.dark,
                         &[
                             (1, "Français", !self.c.en, true),
                             (2, "English", self.c.en, true),
@@ -905,8 +915,9 @@ impl Ui {
                 }
                 2 => v.start = !v.start,
                 3 => v.auto = !v.auto,
+                6 => v.tips = !v.tips,
                 4 | 5 if x >= 416 => {
-                    let base = if k == 4 { 278 } else { 322 };
+                    let base = FIELD_Y[k];
                     let diff = if y < base + 18 { 1 } else { -1 };
                     if k == 4 {
                         v.threshold = (v.threshold as i32 + diff).clamp(100, 65536) as u64
@@ -1025,17 +1036,11 @@ impl Ui {
                 v.end_edit();
             }
             let mut order = match v.page {
-                Page::Settings => vec![
-                    Hit::Field(0),
-                    Hit::Field(1),
-                    Hit::Field(2),
-                    Hit::Field(3),
-                    Hit::Field(4),
-                    Hit::Field(5),
-                    Hit::About,
-                    Hit::Accept,
-                    Hit::Cancel,
-                ],
+                Page::Settings => FIELD_ORDER
+                    .into_iter()
+                    .map(Hit::Field)
+                    .chain([Hit::About, Hit::Accept, Hit::Cancel])
+                    .collect::<Vec<_>>(),
                 Page::Delay => vec![Hit::Accept, Hit::Cancel],
                 Page::Pick => vec![Hit::Search, Hit::Accept, Hit::Cancel],
                 Page::Main => vec![
@@ -1099,7 +1104,11 @@ impl Ui {
             && matches!(v.focus, Hit::Field(4 | 5))
             && matches!(key, VK_UP | VK_DOWN)
         {
-            let y = if v.focus == Hit::Field(4) { 278 } else { 322 };
+            let y = if v.focus == Hit::Field(4) {
+                FIELD_Y[4]
+            } else {
+                FIELD_Y[5]
+            };
             self.click(v, v.focus, 427, if key == VK_UP { y + 4 } else { y + 22 });
         } else if key == VK_RETURN || key == VK_SPACE {
             if v.page == Page::Delay && target != Hit::Cancel
@@ -1271,10 +1280,11 @@ impl Ui {
             GetCursorPos(&mut pt);
             ScreenToClient(h, &mut pt);
             SetForegroundWindow(h);
-            let id = menu(
+            let id = popup::show(
                 h,
                 pt.x,
                 pt.y,
+                self.dark,
                 &[
                     (1, self.tr("Ouvrir Quitter", "Open Quitter"), false, true),
                     (2, self.tr("Paramètres", "Settings"), false, true),
@@ -1555,18 +1565,22 @@ pub unsafe fn exercise(ui: &mut Ui, main: &mut View, panel: &mut View) {
     assert_eq!(ui.c.order, [0, 2, 1, 3, 4]);
     ui.c.order = [0, 1, 2, 3, 4];
     main.drag = None;
+    assert!(!panel.tips);
+    assert_eq!(panel.hit(&ui.c, 50, FIELD_Y[6] + 10), Hit::Field(6));
+    ui.click(panel, Hit::Field(6), 50, FIELD_Y[6] + 10);
+    assert!(panel.tips && !ui.c.tips);
     let old_auto = panel.auto;
-    assert!(!ui.click(panel, Hit::Field(3), 50, 254));
+    assert!(!ui.click(panel, Hit::Field(3), 50, FIELD_Y[3] + 8));
     assert_ne!(old_auto, panel.auto);
     assert_eq!(ui.c.auto, old_auto);
     if !panel.auto {
-        assert_eq!(panel.hit(&ui.c, 300, 284), Hit::None)
+        assert_eq!(panel.hit(&ui.c, 300, FIELD_Y[4] + 6), Hit::None)
     }
     panel.auto = old_auto;
     let delay = panel.delay;
-    ui.click(panel, Hit::Field(5), 427, 324);
+    ui.click(panel, Hit::Field(5), 427, FIELD_Y[5] + 2);
     assert_eq!(panel.delay, delay + 1);
-    ui.click(panel, Hit::Field(5), 427, 349);
+    ui.click(panel, Hit::Field(5), 427, FIELD_Y[5] + 27);
     assert_eq!(panel.delay, delay);
     panel.focus = Hit::Field(4);
     panel.begin_edit();
@@ -1576,6 +1590,11 @@ pub unsafe fn exercise(ui: &mut Ui, main: &mut View, panel: &mut View) {
     assert_eq!(panel.threshold, 100);
     main.begin_edit();
     assert!(!main.edit.is_null());
+    let mut bounds = RECT::default();
+    assert_ne!(GetWindowRect(main.edit, &mut bounds), 0);
+    let mut origin = POINT::default();
+    ClientToScreen(main.hnd, &mut origin);
+    assert!((bounds.top + bounds.bottom - 2 * (origin.y + main.px(34))).abs() <= 1);
     SetWindowTextW(main.edit, wide("notepad").as_ptr());
     main.end_edit();
     main.update(ui);
@@ -1593,11 +1612,7 @@ impl Ui {
         let tr = |fr, en| self.tr(fr, en);
         match hit {
             Hit::Search => Hint::new(
-                if v.page == Page::Pick {
-                    tr("Filtrer par nom", "Filter by name")
-                } else {
-                    tr("Filtrer les applications", "Filter apps")
-                },
+                tr("Filtrer les applications", "Filter apps"),
                 tr(
                     "Échap pour revenir à la liste",
                     "Escape returns to the list",
@@ -1747,12 +1762,16 @@ impl Ui {
                         ),
                         check(v.auto).into(),
                     ),
+                    6 => (
+                        tr("Afficher les infobulles", "Show tooltips"),
+                        check(v.tips).into(),
+                    ),
                     4 => (
                         tr("À partir de", "Memory threshold"),
                         format!("{} {}", v.threshold, tr("Mo de RAM", "MB of RAM")),
                     ),
                     _ => (
-                        tr("Délai avant réduction", "Minimize after"),
+                        tr("Délai d’inactivité par défaut", "Default idle time"),
                         format!("{} min", v.delay),
                     ),
                 };
@@ -1788,10 +1807,15 @@ impl Ui {
         }
     }
     unsafe fn show_tip(&self, v: &mut View) {
-        let tooltip = if v.drag.is_some() || v.hot == Hit::None {
+        let tooltip = if !v.tips || v.drag.is_some() || v.hot == Hit::None {
             String::new()
         } else {
-            self.hint(v, v.hot).text()
+            let hint = self.hint(v, v.hot);
+            if matches!(v.hot, Hit::Field(_)) {
+                hint.name
+            } else {
+                hint.text()
+            }
         };
         if let Some(hints) = &mut v.hints {
             hints.hover(&tooltip)

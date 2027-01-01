@@ -259,7 +259,11 @@ fn scenario(desk: &str, root: &Path) {
         wait_for(|| {
             unsafe extern "system" fn find(hwnd: HWND, data: LPARAM) -> i32 {
                 let args = unsafe { &mut *(data as *mut (u32, HWND)) };
-                if pid_for(hwnd) == args.0 {
+                // EnumDesktopWindows can see a window before creation and activation finish.
+                if pid_for(hwnd) == args.0
+                    && GetWindowLongPtrW(hwnd, GWL_STYLE) as u32 & WS_VISIBLE != 0
+                    && queue_window(GetWindowThreadProcessId(hwnd, null_mut())) == hwnd
+                {
                     args.1 = hwnd
                 }
                 1

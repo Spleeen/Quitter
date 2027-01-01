@@ -49,21 +49,25 @@ unsafe fn snapshot(ui: &mut Ui, v: &View, name: &str) {
             ui.dark
         );
     };
-    if name == "quitter" {
+    if name == "remove-hover" {
+        let start = 4 * (v.px(113) * w + v.px(574)) as usize;
+        assert_eq!(&bytes[start..start + 3], &[0x30, 0x23, 0xb4]);
+    } else if name == "quitter" {
         for row in 0..7 {
             ink(56, 102 + row * 44, 145, 36);
         }
     } else {
-        for y in [20, 150, 216] {
+        for y in [20, 184, 256] {
             ink(22, y, 181, 30);
         }
     }
-    if v.dpi == 192
-        && ui.c.en
+    if matches!(v.dpi, 96 | 192)
         && let Some(dir) = std::env::var_os("QUITTER_SHOTS")
     {
         let path = PathBuf::from(dir).join(format!(
-            "{name}-{}-en.bmp",
+            "{name}-{}-{}-{}.bmp",
+            v.dpi,
+            if ui.c.en { "en" } else { "fr" },
             if ui.dark { "dark" } else { "light" }
         ));
         let mut f = std::fs::OpenOptions::new()
@@ -171,7 +175,8 @@ unsafe fn verify() {
     }
     let win = create(null_mut(), "Quitter", 620, 436);
     assert!(!win.is_null());
-    let settings = create(win, "Settings", 464, 426);
+    popup::exercise_private(win);
+    let settings = create(win, "Settings", 464, ui::SETTINGS_HEIGHT);
     assert!(!settings.is_null());
     let mut ui = Ui::new(win, c, true);
     let mut main = ui.views.pop().unwrap();
@@ -179,7 +184,7 @@ unsafe fn verify() {
     main.h = 436;
     let mut panel = View::new(settings, Page::Settings, &ui.c, true);
     panel.w = 464;
-    panel.h = 426;
+    panel.h = ui::SETTINGS_HEIGHT;
     assert_eq!(main.rows.len(), 7);
     let saved_dpi = (main.dpi, panel.dpi);
     for dpi in [96, 120, 144, 192] {
@@ -192,6 +197,9 @@ unsafe fn verify() {
                 ui.c.theme = if dark { 2 } else { 1 };
                 snapshot(&mut ui, &main, "quitter");
                 snapshot(&mut ui, &panel, "settings");
+                main.hot = Hit::Row(0, 4);
+                snapshot(&mut ui, &main, "remove-hover");
+                main.hot = Hit::None;
             }
         }
     }
@@ -201,7 +209,7 @@ unsafe fn verify() {
     assert_eq!(main.hit(&ui.c, 240, 115), Hit::Row(0, 1));
     assert_eq!(main.hit(&ui.c, 390, 115), Hit::Row(0, 2));
     assert_eq!(main.hit(&ui.c, 586, 34), Hit::Tool(3));
-    assert_eq!(panel.hit(&ui.c, 300, 281), Hit::Field(4));
+    assert_eq!(panel.hit(&ui.c, 300, ui::FIELD_Y[4] + 3), Hit::Field(4));
     main.query = "PROMpt".into();
     main.update(&ui);
     assert_eq!(main.rows, vec![1]);
@@ -217,6 +225,11 @@ unsafe fn verify() {
     assert!(ui.c.rules.iter().all(|r| r.state == State::Paused));
     ui.message(win, RUN_CMD, 2, 0);
     assert!(!ui.paused);
+    let pointer = ui.views[0].px(584) as isize | ((ui.views[0].px(123) as isize) << 16);
+    ui.message(win, WM_MOUSEMOVE, 0, pointer);
+    assert_eq!(ui.views[0].hot, Hit::Row(0, 4));
+    ui.message(win, windows_sys::Win32::UI::Controls::WM_MOUSELEAVE, 0, 0);
+    assert_eq!(ui.views[0].hot, Hit::None);
     ui.message(
         win,
         WM_LBUTTONDOWN,

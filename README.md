@@ -26,6 +26,10 @@ By default, Quitter adds eligible apps that use at least 500 MB of RAM and minim
 
 To manage the list yourself, uncheck **Automatically add apps with high memory use**. Your existing rules stay in place.
 
+## In development
+
+[Changes since alpha.1](CHANGELOG.md) include menus that match the selected theme and optional tooltips. These changes are in the Rust source and are not included in the download above.
+
 ## Source code
 
 This branch (`rust-port`) contains the Rust version. The [main branch](https://github.com/Spleeen/Quitter/tree/main) still contains the C++ and Qt sources for 2.13.1.

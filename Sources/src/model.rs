@@ -111,6 +111,7 @@ pub struct Config {
     pub delay: u32,
     pub threshold: u64,
     pub auto: bool,
+    pub tips: bool,
     pub en: bool,
     pub theme: u32,
     pub name_width: i32,
@@ -168,6 +169,7 @@ impl Config {
             rules,
             delay: raw["delai"].as_u64().unwrap_or(10).clamp(1, 10080) as u32,
             threshold: raw["seuil"].as_u64().unwrap_or(500).clamp(100, 65536),
+            tips: raw["tooltips"].as_bool().unwrap_or(false),
             auto: raw["auto"].as_bool().unwrap_or(true),
             en: raw["english"].as_bool().unwrap_or(en),
             theme: raw["theme"].as_u64().unwrap_or(theme as u64).min(2) as u32,
@@ -187,6 +189,7 @@ impl Config {
     }
     pub fn save(&mut self) -> io::Result<()> {
         let mut data = self.raw.clone();
+        data["tooltips"] = self.tips.into();
         data["auto"] = self.auto.into();
         data["seuil"] = self.threshold.into();
         data["delai"] = self.delay.into();
@@ -313,7 +316,10 @@ mod tests {
         f.write_all(br#"{"regles":[{"id":"c:/x.exe","name":"X","path":"c:/x.exe","minutes":32,"action":2,"extra":42}],"other":"unknown"}"#).unwrap();
         drop(f);
         let mut c = Config::load(p.clone(), true, 0).unwrap();
+        assert!(!c.tips);
+        c.tips = true;
         c.save().unwrap();
+        assert!(Config::load(p.clone(), true, 0).unwrap().tips);
         let j: V = serde_json::from_slice(&fs::read(&p).unwrap()).unwrap();
         assert_eq!(j["regles"][0]["extra"], 42);
         assert_eq!(j["other"], "unknown");

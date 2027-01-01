@@ -1,7 +1,7 @@
 // Quitter - dessin Win32 en mémoire, thèmes et dimensions logiques 96 ppp.
 // Révision : 01/01/2027. Usage : module interne de Quitter.
 use super::*;
-use ui::{Hit, Page};
+use ui::{FIELD_Y, FOOTER, Hit, Page};
 #[derive(Clone, Copy)]
 pub struct Palette {
     pub bg: u32,
@@ -214,40 +214,6 @@ impl Canvas {
         SelectObject(self.dc, old);
     }
     unsafe fn glyph(&self, x: i32, y: i32, code: u32, c: u32, small: bool) {
-        if matches!(code, 0xe70d | 0xe70e | 0xe73e) {
-            let tick = code == 0xe73e;
-            let pen = CreatePen(
-                PS_SOLID,
-                if tick {
-                    self.n(2)
-                } else {
-                    (self.n(1) * 3 / 2).max(1)
-                },
-                rgb(c),
-            );
-            let old = SelectObject(self.dc, pen);
-            let cy = if code == 0xe70e { 2 } else { -2 };
-            let left = if tick { 6 } else { 3 };
-            MoveToEx(
-                self.dc,
-                self.n(x - left),
-                self.n(y + if tick { 0 } else { cy }),
-                null_mut(),
-            );
-            LineTo(
-                self.dc,
-                self.n(x - if tick { 1 } else { 0 }),
-                self.n(y + if tick { 5 } else { -cy + 1 }),
-            );
-            LineTo(
-                self.dc,
-                self.n(x + left),
-                self.n(y + if tick { -5 } else { cy }),
-            );
-            SelectObject(self.dc, old);
-            DeleteObject(pen);
-            return;
-        }
         self.label(
             x - 12,
             y - 12,
@@ -266,7 +232,13 @@ impl Canvas {
             y,
             w,
             32,
-            if primary {
+            if primary && hover {
+                if p.inverse == 0xffffff {
+                    0x004689
+                } else {
+                    0x9dddff
+                }
+            } else if primary {
                 p.accent
             } else if hover {
                 p.hover
@@ -345,23 +317,33 @@ impl Canvas {
                 false,
             );
             self.icon(ui, &a, 56, y + 11);
-            self.label(88, y, v.w - 248, 44, &a.name, 0, fg, 0);
+
             let (open, bytes) = ui.usage.get(i).copied().unwrap_or_default();
             let mut info = if open {
                 ui.tr("Ouverte", "Open")
             } else if engine::web(&a.id) {
                 "Chrome"
             } else {
-                ui.tr("Installée", "Installed")
+                ""
             }
             .to_owned();
-            if bytes > 0 {
+            if bytes > 0 && open {
                 info.push_str(&format!(
                     " - {} {}",
                     bytes.div_ceil(1048576),
                     ui.tr("Mo", "MB")
                 ))
             }
+            self.label(
+                88,
+                y,
+                v.w - if info.is_empty() { 116 } else { 248 },
+                44,
+                &a.name,
+                0,
+                fg,
+                0,
+            );
             self.label(
                 v.w - 156,
                 y,
@@ -415,7 +397,19 @@ impl Canvas {
                     fg,
                     0,
                 ),
-                _ => self.glyph(x + 20, y + 22, 0xe711, fg, false),
+                _ => {
+                    let hover = v.hot == Hit::Row(i, 4);
+                    if hover {
+                        self.rounded(x + 5, y + 7, 30, 30, 0xb42330, 0xb42330);
+                    }
+                    self.glyph(
+                        x + 20,
+                        y + 22,
+                        0xe711,
+                        if hover { 0xffffff } else { fg },
+                        false,
+                    )
+                }
             }
         }
     }
@@ -433,11 +427,7 @@ impl Canvas {
         );
         self.glyph(30, 34, 0xe721, p.fg, false);
         if !v.editing {
-            let hint = if pick {
-                ui.tr("Filtrer par nom", "Filter by name")
-            } else {
-                ui.tr("Filtrer les applications", "Filter apps")
-            };
+            let hint = ui.tr("Filtrer les applications", "Filter apps");
             self.label(
                 53,
                 16,
@@ -450,7 +440,16 @@ impl Canvas {
             );
         }
         if !v.query.is_empty() {
-            self.glyph(end - 13, 34, 0xe711, p.sub, true)
+            if v.hot == Hit::Clear {
+                self.rounded(end - 26, 22, 24, 24, p.hover, p.hover);
+            }
+            self.glyph(
+                end - 14,
+                34,
+                0xe711,
+                if v.hot == Hit::Clear { p.fg } else { p.sub },
+                true,
+            )
         }
         if pick {
             self.button(
@@ -543,7 +542,7 @@ impl Canvas {
         );
         if v.rows.is_empty() {
             let line = if pick && ui.inbox.is_some() {
-                ui.tr("Recherche des applications ouvertes…", "Finding open apps…")
+                ui.tr("Recherche des applications…", "Finding apps…")
             } else if !v.query.is_empty() {
                 ui.tr("Aucun résultat pour ce filtre", "No matching apps")
             } else if pick {
@@ -599,15 +598,15 @@ impl Canvas {
         let c = &ui.c;
         for (y, s) in [
             (20, t("Apparence", "Appearance")),
-            (150, t("Démarrage", "Startup")),
-            (216, t("Nouvelles applications", "New apps")),
+            (184, t("Démarrage", "Startup")),
+            (256, t("Nouvelles applications", "New apps")),
         ] {
             self.label(24, y, 416, 20, s, 2, p.fg, 0)
         }
         for (k, y, lab, val) in [
             (
                 0,
-                54,
+                FIELD_Y[0],
                 t("Thème", "Theme"),
                 [
                     t("Suivre le système", "Follow system"),
@@ -618,26 +617,27 @@ impl Canvas {
             ),
             (
                 1,
-                98,
+                FIELD_Y[1],
                 t("Langue", "Language"),
                 if c.en { "English" } else { "Français" }.into(),
             ),
             (
                 4,
-                278,
+                FIELD_Y[4],
                 t("À partir de", "Memory threshold"),
                 format!("{} {}", v.threshold, t("Mo de RAM", "MB of RAM")),
             ),
             (
                 5,
-                322,
-                t("Délai avant réduction", "Minimize after"),
+                FIELD_Y[5],
+                t("Délai d’inactivité par défaut", "Default idle time"),
                 format!("{} min", v.delay),
             ),
         ] {
             let disabled = k == 4 && !v.auto;
             let fg = if disabled { p.sub } else { p.fg };
-            self.label(24, y, 198, 36, lab, 0, fg, 0);
+            let left = if k == 4 { 48 } else { 24 };
+            self.label(left, y, 218 - left, 36, lab, 0, fg, 0);
             self.rounded(
                 228,
                 y,
@@ -653,19 +653,26 @@ impl Canvas {
                 },
             );
             if !v.editing || v.focus != Hit::Field(k) {
-                self.label(if k < 2 { 237 } else { 239 }, y, 175, 36, &val, 0, fg, 0)
+                self.label(239, y, 175, 36, &val, 0, fg, 0)
             }
             if k < 2 {
                 self.glyph(425, y + 18, 0xe70d, fg, true)
             } else {
-                self.glyph(427, y + 9, 0xe70e, fg, true);
+                self.fill(415, y + 5, 1, 26, p.edge);
+                self.glyph(427, y + 10, 0xe70e, fg, true);
                 self.glyph(427, y + 26, 0xe70d, fg, true)
             }
         }
         for (i, y, label, checked) in [
             (
+                6,
+                FIELD_Y[6] + 4,
+                t("Afficher les infobulles", "Show tooltips"),
+                v.tips,
+            ),
+            (
                 2,
-                184,
+                FIELD_Y[2] + 4,
                 t(
                     "Ouvrir Quitter à la connexion Windows",
                     "Open Quitter when I sign in to Windows",
@@ -674,7 +681,7 @@ impl Canvas {
             ),
             (
                 3,
-                250,
+                FIELD_Y[3] + 4,
                 t(
                     "Ajouter automatiquement les applications gourmandes",
                     "Automatically add apps with high memory use",
@@ -682,30 +689,41 @@ impl Canvas {
                 v.auto,
             ),
         ] {
-            if !checked {
-                self.rounded(
-                    24,
-                    y,
-                    16,
-                    16,
-                    p.surface,
-                    if v.focus == Hit::Field(i) {
-                        p.accent
-                    } else {
-                        p.sub
-                    },
-                );
-            }
+            let hot = v.hot == Hit::Field(i);
+            let fill = if checked {
+                p.accent
+            } else if hot {
+                p.hover
+            } else {
+                p.surface
+            };
+            self.rounded(
+                24,
+                y,
+                16,
+                16,
+                fill,
+                if checked || hot { p.accent } else { p.sub },
+            );
             if checked {
-                self.glyph(32, y + 8, 0xe73e, p.sub, true)
+                self.glyph(32, y + 8, 0xe73e, p.inverse, true)
             }
-            self.label(46, y - 4, 394, 24, label, 0, p.fg, 0);
+            self.label(
+                48,
+                y - 4,
+                392,
+                24,
+                label,
+                0,
+                if hot { p.blue } else { p.fg },
+                0,
+            );
         }
         let about = v.about_rect(c.en);
         let ok = v.ok_rect(c.en);
         self.button(
             24,
-            374,
+            FOOTER,
             about,
             t("À propos", "About"),
             false,
@@ -713,15 +731,15 @@ impl Canvas {
         );
         self.button(
             ok,
-            374,
+            FOOTER,
             373 - ok,
             t("Enregistrer", "Save"),
             true,
-            v.focus == Hit::Accept,
+            v.hot == Hit::Accept,
         );
         self.button(
             381,
-            374,
+            FOOTER,
             59,
             t("Annuler", "Cancel"),
             false,
@@ -772,7 +790,14 @@ pub unsafe fn draw(dc: HDC, d: i32, ui: &mut Ui, v: &View) {
                 false,
                 v.hot == Hit::Cancel,
             );
-            sheet.button(208, 92, 80, ui.tr("Valider", "Apply"), true, false);
+            sheet.button(
+                208,
+                92,
+                80,
+                ui.tr("Valider", "Apply"),
+                true,
+                v.hot == Hit::Accept,
+            );
         }
     }
     if v.keyboard && !v.editing {
@@ -790,24 +815,26 @@ pub unsafe fn draw(dc: HDC, d: i32, ui: &mut Ui, v: &View) {
                     .find(|&(j, _, _)| j == col)
                     .map(|(_, x, w)| (x + 2, y + 2, w - 4, 40))
             }),
-            Hit::Field(k) => Some(match k {
-                0 => (231, 57, 206, 30),
-                1 => (231, 101, 206, 30),
-                2 => (21, 181, 422, 22),
-                3 => (21, 247, 422, 22),
-                4 => (231, 281, 206, 30),
-                _ => (231, 325, 206, 30),
+            Hit::Field(k) => Some(if matches!(k, 2 | 3 | 6) {
+                (21, FIELD_Y[k] + 1, 422, 22)
+            } else {
+                (231, FIELD_Y[k] + 3, 206, 30)
             }),
-            Hit::About => Some((27, 377, v.about_rect(ui.c.en) - 6, 26)),
+            Hit::About => Some((27, FOOTER + 3, v.about_rect(ui.c.en) - 6, 26)),
             Hit::Accept => Some(match v.page {
                 Page::Pick => (v.w - 169, v.h - 45, 150, 26),
                 Page::Delay => (211, 95, 74, 26),
-                _ => (v.ok_rect(ui.c.en) + 3, 377, 367 - v.ok_rect(ui.c.en), 26),
+                _ => (
+                    v.ok_rect(ui.c.en) + 3,
+                    FOOTER + 3,
+                    367 - v.ok_rect(ui.c.en),
+                    26,
+                ),
             }),
             Hit::Cancel => Some(match v.page {
                 Page::Pick => (v.w - 269, v.h - 45, 86, 26),
                 Page::Delay => (121, 95, 74, 26),
-                _ => (384, 377, 53, 26),
+                _ => (384, FOOTER + 3, 53, 26),
             }),
             _ => None,
         };
