@@ -1,6 +1,6 @@
 # Building Quitter for Windows x64
 
-This Rust port is a test build. **Do not install the MSI until visual and functional parity with the existing Windows app has been verified.** Keep the installed version and your current rules in place.
+This alpha is for isolated testing. Its MSI replaces earlier versions of Quitter on the same Windows account. Choose a separate test account to keep your installation and rules intact.
 
 ## Compile and test
 
@@ -36,7 +36,7 @@ Use Python 3.11 or later and WiX 4.0.6. Replace the sample path with the locatio
 python -IB package.py --wix "C:/path/to/wix.exe"
 ```
 
-The script runs the tests, builds the release executable and packages it with the GNU GPL v3 license and third-party notices. It extracts the MSI to verify the two files and the upgrade code, then prints the SHA-256 digest. The unsigned installer is written to `target/package/` by default. Keep it for inspection only.
+The script runs the tests, builds the release executable and packages it with the GNU GPL v3 license and third-party notices. It extracts the MSI to verify the two files and the upgrade code, then prints the SHA-256 digest. The unsigned installer is written to `target/package/` by default. Use it only in an isolated test environment.
 
 ## Verify the compiled executable
 
