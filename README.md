@@ -1,38 +1,28 @@
 # Quitter
 
-**Let Windows tidy up as you work.** Quitter minimizes or closes apps you’ve stopped using. Give each app its own timer and keep the windows you need within reach.
+Quitter minimizes or closes Windows apps after a period of inactivity. You choose the delay for each app. Switch back to an app and its timer resets.
 
 **[Download Quitter 2.13.1](https://github.com/Spleeen/Quitter/releases/download/v2.13.1/Quitter.2.13.1.msi)** for Windows x64 (unsigned preview) | [Release notes](https://github.com/Spleeen/Quitter/releases/tag/v2.13.1)
 
-## Set a timer for each app
+## Add an app
 
-You’ve checked a receipt in Calculator and gone back to your expense report in Chrome. Five minutes later, Calculator closes. After ten minutes, File Explorer minimizes, ready for the next receipt.
+Drag a shortcut onto the list or click **+** to pick an app. Set the **Delay**, then choose what happens when the timer runs out.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/quitter-dark-en.png">
-  <img src=".github/quitter-light-en.png" alt="Chrome is active. Calculator will close in 2 minutes and 8 seconds, and File Explorer will minimize in 6 minutes and 42 seconds.">
-</picture>
+- **Minimize** leaves the app open on the taskbar. Some apps also support the notification area.
+- **Close** asks the app to close its window. It can still prompt you to save your work.
 
-Drag a shortcut onto the list and choose a delay. Switching back to an app resets its timer.
+To keep your windows in place during a presentation, click **Pause all rules**. Click again to resume.
 
-- **Minimize** keeps your place on the taskbar. Some apps can also minimize to the notification area.
-- **Close** lets apps ask you to save your changes.
-- **Pause all rules** keeps everything in place during a presentation. Click the same button to resume.
+## Choose which apps Quitter adds automatically
 
-## Let Quitter add new apps
-
-Open **Settings** and look under **New apps**. With the settings below, Quitter adds eligible apps that use at least 500 MB of RAM and minimizes them after 10 minutes of inactivity.
-
-Prefer to choose every app yourself? Uncheck **Automatically add apps with high memory use**.
+By default, Quitter adds eligible apps that use at least 500 MB of RAM and minimizes them after 10 minutes of inactivity. You can change both values under **Settings** → **New apps**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/settings-dark-en.png">
-  <img src=".github/settings-light-en.png" width="520" alt="Quitter settings with automatic app detection enabled, a 500 MB memory threshold and a 10-minute delay.">
+  <img src=".github/settings-light-en.png" width="520" alt="Quitter settings showing the default memory threshold of 500 MB and a 10-minute delay for new apps.">
 </picture>
 
-## Set it up once
-
-In **Settings**, choose whether Quitter opens when you sign in. The interface is available in English and French. Choose **Light**, **Dark** or **Follow system** to match your Windows theme.
+To manage the list yourself, uncheck **Automatically add apps with high memory use**. Your existing rules stay in place.
 
 [Report an issue](https://github.com/Spleeen/Quitter/issues) | [Build from source](CONTRIBUTING.md#build-on-windows)
 
