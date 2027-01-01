@@ -30,7 +30,7 @@ ApplicationWindow {
     readonly property color blue: night ? "#80caff" : "#075fb1"
     readonly property bool mac: Qt.platform.os === "osx"
     property var selected: []
-    property var states: ({})
+    property var ruleStates: ({})
     property string sortKey: "label"
     property bool ascending: true
     property int anchorIndex: -1
@@ -211,7 +211,7 @@ ApplicationWindow {
                     op: "load"
                 });
             if (win.visible)
-                states = result.status;
+                win.ruleStates = result.status;
         }
     }
     component Btn: Button {
@@ -598,7 +598,7 @@ ApplicationWindow {
                             verticalAlignment: Text.AlignVCenter
                             color: dim
                             elide: Text.ElideRight
-                            text: cfg.preview ? "—" : states[row.modelData.key] || row.modelData.status
+                            text: cfg.preview ? "—" : win.ruleStates[row.modelData.key] || row.modelData.status
                         }
                         Btn {
                             y: 7
@@ -985,7 +985,7 @@ ApplicationWindow {
                         win.applyCommand({
                             op: "load"
                         });
-                        states = {};
+                        win.ruleStates = {};
                         settings.close();
                     }
                 }
