@@ -30,7 +30,7 @@ To manage the list yourself, uncheck **Automatically add apps with high memory u
 
 The [rust-port branch](https://github.com/Spleeen/Quitter/tree/rust-port) contains the Rust version. The `main` branch still contains the C++ and Qt sources for 2.13.1.
 
-[Report an issue](https://github.com/Spleeen/Quitter/issues) | [Build from source](CONTRIBUTING.md#build-on-windows)
+[Report an issue](https://github.com/Spleeen/Quitter/issues) | [Build Quitter in Rust](https://github.com/Spleeen/Quitter/blob/rust-port/CONTRIBUTING.md#build-on-windows) | [Build the Qt version](CONTRIBUTING.md#build-on-windows)
 
 ## License
 
