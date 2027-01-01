@@ -1,7 +1,9 @@
 // Quitter - compatibilité des règles, conservation des préférences et écriture atomique
 // Date : 01/01/2027
 mod columns;
-use crate::{engine::*, wide};
+use crate::engine::*;
+#[cfg(windows)]
+use crate::wide;
 use serde_json::{Value as V, json};
 use std::{
     collections::BTreeSet,
@@ -9,6 +11,7 @@ use std::{
     io::{self, Write},
     path::{Path, PathBuf},
 };
+#[cfg(windows)]
 use windows_sys::Win32::Storage::FileSystem::*;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct App {
@@ -236,14 +239,18 @@ impl Config {
             f.write_all(&bytes)?;
             f.sync_all()?;
             drop(f);
-            let flags = if let Some(before) = &self.original {
+            if let Some(before) = &self.original {
                 if &fs::read(&self.path)? != before {
                     return Err(io::Error::other("Changed externally"));
                 }
+            }
+            #[cfg(windows)]
+            let flags = if self.original.is_some() {
                 MOVEFILE_REPLACE_EXISTING
             } else {
                 0
             };
+            #[cfg(windows)]
             if unsafe {
                 MoveFileExW(
                     wide(&tmp.to_string_lossy()).as_ptr(),
@@ -253,6 +260,13 @@ impl Config {
             } == 0
             {
                 return Err(io::Error::last_os_error());
+            }
+            #[cfg(not(windows))]
+            if self.original.is_some() {
+                fs::rename(&tmp, &self.path)?;
+            } else {
+                fs::hard_link(&tmp, &self.path)?;
+                fs::remove_file(&tmp)?;
             }
             self.original = Some(bytes);
             Ok(())
@@ -265,6 +279,7 @@ impl Config {
     pub fn add(&mut self, a: App, manual: bool) -> bool {
         if a.id.is_empty()
             || a.path.to_lowercase().ends_with("/quitter.exe")
+            || a.path.to_lowercase().ends_with("/quitterquick.exe")
             || (!manual && self.exclude.contains(&a.id))
         {
             return false;

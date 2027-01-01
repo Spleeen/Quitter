@@ -314,8 +314,10 @@ fn reg_string(h: HKEY, key: &str, name: Option<&str>) -> Option<String> {
     (result == ERROR_SUCCESS).then(|| decode(&buf))
 }
 pub fn startup() -> bool {
-    reg_string(HKEY_CURRENT_USER, RUN, Some("Quitter"))
-        .is_some_and(|s| s.to_ascii_lowercase().contains("quitter.exe"))
+    reg_string(HKEY_CURRENT_USER, RUN, Some("Quitter")).is_some_and(|s| {
+        let s = s.to_ascii_lowercase();
+        s.contains("quitter.exe") || s.contains("quitterquick.exe")
+    })
 }
 pub fn set_startup(enabled: bool) -> bool {
     let key = wide(RUN);

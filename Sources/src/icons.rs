@@ -209,3 +209,28 @@ fn scaled_icons() {
         assert_eq!(out[0], [0; 4]);
     }
 }
+
+#[cfg(feature = "quick")]
+pub fn png_icon(a: &App) -> Option<Vec<u8>> {
+    let source = unsafe { extract(&a.icon).or_else(|| extract(&a.path))? };
+    let mut pixels = vec![[0u8; 4]; 48 * 48];
+    normalize(&source, 48, &mut pixels);
+    for p in &mut pixels {
+        p.swap(0, 2);
+        let alpha = p[3] as u32;
+        if alpha > 0 {
+            for v in &mut p[..3] {
+                *v = ((*v as u32 * 255 + alpha / 2) / alpha).min(255) as u8;
+            }
+        }
+    }
+    let mut out = Vec::new();
+    let mut enc = png::Encoder::new(&mut out, 48, 48);
+    enc.set_color(png::ColorType::Rgba);
+    enc.set_depth(png::BitDepth::Eight);
+    enc.write_header()
+        .ok()?
+        .write_image_data(pixels.as_flattened())
+        .ok()?;
+    Some(out)
+}

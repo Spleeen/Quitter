@@ -1,10 +1,13 @@
 // Quitter - restore the legacy QSettings table layout without writing HKCU.
 // Date : 01/01/2027
-use super::{V, wide};
+use super::V;
+#[cfg(windows)]
+use super::wide;
 use std::{
     path::{Path, PathBuf},
     ptr::null_mut,
 };
+#[cfg(windows)]
 use windows_sys::Win32::{Foundation::ERROR_SUCCESS, System::Registry::*};
 
 const TABLE: &str = r"Software\QuitterLocal\Quitter\table";
@@ -30,6 +33,7 @@ fn parse_list<const N: usize>(data: &[u16]) -> Option<[i32; N]> {
     }
     parts.next().is_none().then_some(result)
 }
+#[cfg(windows)]
 fn read_list<const N: usize>(key: &str) -> Option<[i32; N]> {
     let mut buf = [0u16; 128];
     let mut size = std::mem::size_of_val(&buf) as u32;
@@ -97,13 +101,18 @@ fn layout(
     (widths, order(stored.unwrap_or(DEFAULT_ORDER)))
 }
 pub(super) fn restore(path: &Path, raw: &V) -> ([i32; 4], [i32; 5]) {
-    let production = profile().as_deref() == Some(path);
-    layout(
-        raw,
-        production,
-        || read_list("widths"),
-        || read_list("order"),
-    )
+    #[cfg(not(windows))]
+    return layout(raw, false, || None, || None);
+    #[cfg(windows)]
+    {
+        let production = profile().as_deref() == Some(path);
+        layout(
+            raw,
+            production,
+            || read_list("widths"),
+            || read_list("order"),
+        )
+    }
 }
 
 #[cfg(test)]
@@ -188,6 +197,7 @@ mod tests {
     }
     #[test]
     #[ignore = "Read-only profile verification. Requires explicit QUITTER_VERIFY_CURRENT_RULES=1."]
+    #[cfg(windows)]
     fn live_read_only_layout() {
         assert!(std::env::var("QUITTER_VERIFY_CURRENT_RULES").as_deref() == Ok("1"));
         let path = profile().expect("No production profile");

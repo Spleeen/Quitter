@@ -2,6 +2,12 @@
 
 Les changements sont regroupés par version selon [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Cet historique commence aux versions dont les changements ont pu être vérifiés.
 
+## Unreleased - Qt Quick preview
+
+- Filter rules with Ctrl+F, edit multiple timers together and preview a theme before saving.
+- Try the Windows interface with `--preview` without changing rules or controlling other windows.
+- Add an experimental macOS application scanner. Window actions remain Windows-only.
+
 ## Unreleased — Rust 3.0.0-alpha.2
 
 - Menus follow Quitter’s theme. Hovering over a remove button or the search field’s clear button highlights it.

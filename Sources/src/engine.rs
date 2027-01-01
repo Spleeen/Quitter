@@ -142,7 +142,7 @@ pub fn can_close(id: &str, path: &str) -> bool {
         && !matches!(key.as_str(), "steam" | "epic")
         && !matches!(
             key.rsplit('/').next().unwrap_or_default(),
-            "chrome.exe" | "chrome_proxy.exe" | "quitter.exe"
+            "chrome.exe" | "chrome_proxy.exe" | "quitter.exe" | "quitterquick.exe"
         )
 }
 pub fn chrome_matches(native: &str, id: &str, catalog: &[&str]) -> bool {

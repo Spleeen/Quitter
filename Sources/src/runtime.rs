@@ -122,6 +122,7 @@ fn automatic(app: &App) -> bool {
         || matches!(
             exe,
             "quitter.exe"
+                | "quitterquick.exe"
                 | "taskmgr.exe"
                 | "flow.launcher.exe"
                 | "mstsc.exe"
