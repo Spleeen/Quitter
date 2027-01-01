@@ -1,8 +1,15 @@
 # Quitter
 
-Quitter minimizes or closes Windows apps after a period of inactivity. You choose the delay for each app. Switch back to an app and its timer resets.
+Quitter minimizes or closes Windows apps after a period of inactivity. Set a timer for each app. Switch back to an app and its timer resets.
 
-**[Download Quitter 2.13.1](https://github.com/Spleeen/Quitter/releases/download/v2.13.1/Quitter.2.13.1.msi)** for Windows x64 (unsigned preview) | [Release notes](https://github.com/Spleeen/Quitter/releases/tag/v2.13.1)
+## Downloads for Windows 11
+
+**The Rust installer replaces Quitter 2.13.1 on the same Windows account.** Use a separate test account if you want to keep your current installation.
+
+- **[Download Quitter 3.0.0-alpha.1 for Windows](https://github.com/Spleeen/Quitter/releases/download/v3.0.0-alpha.1/Quitter-3.0.0-alpha.1.msi)** — Rust and native Windows controls. [Release notes and installation details](https://github.com/Spleeen/Quitter/releases/tag/v3.0.0-alpha.1)
+- [Download Quitter 2.13.1](https://github.com/Spleeen/Quitter/releases/download/v2.13.1/Quitter.2.13.1.msi) — the previous version, built with Qt. [Release notes](https://github.com/Spleeen/Quitter/releases/tag/v2.13.1)
+
+Tested on Windows 11 Insider Preview, build 26200.5622. The minimum Windows version hasn’t been confirmed.
 
 ## Add an app
 
@@ -11,18 +18,17 @@ Drag a shortcut onto the list or click **+** to pick an app. Set the **Delay**, 
 - **Minimize** leaves the app open on the taskbar. Some apps also support the notification area.
 - **Close** asks the app to close its window. It can still prompt you to save your work.
 
-To keep your windows in place during a presentation, click **Pause all rules**. Click again to resume.
+Press **F2** to change the delay for the selected apps. Use **Pause all rules** to keep your windows in place during a presentation.
 
-## Choose which apps Quitter adds automatically
+## Choose which apps to manage
 
-By default, Quitter adds eligible apps that use at least 500 MB of RAM and minimizes them after 10 minutes of inactivity. You can change both values under **Settings** → **New apps**.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/settings-dark-en.png">
-  <img src=".github/settings-light-en.png" width="520" alt="Quitter settings showing the default memory threshold of 500 MB and a 10-minute delay for new apps.">
-</picture>
+By default, Quitter adds eligible apps that use at least 500 MB of RAM and minimizes them after 10 minutes of inactivity. Change either value under **Settings** → **New apps**.
 
 To manage the list yourself, uncheck **Automatically add apps with high memory use**. Your existing rules stay in place.
+
+## Source code
+
+The [rust-port branch](https://github.com/Spleeen/Quitter/tree/rust-port) contains the Rust version. The `main` branch still contains the C++ and Qt sources for 2.13.1.
 
 [Report an issue](https://github.com/Spleeen/Quitter/issues) | [Build from source](CONTRIBUTING.md#build-on-windows)
 
