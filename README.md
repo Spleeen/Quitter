@@ -1,5 +1,7 @@
 # Quitter
 
+> **Local Rust preview (3.0.0-alpha.1).** The download and reference screenshots below are for the existing C++/Qt release. The Rust port is under test. Keep using 2.13.1 on your main desktop until the visual and upgrade checks pass.
+
 **Let Windows tidy up as you work.** Quitter minimizes or closes apps you’ve stopped using. Give each app its own timer and keep the windows you need within reach.
 
 **[Download Quitter 2.13.1](https://github.com/Spleeen/Quitter/releases/download/v2.13.1/Quitter.2.13.1.msi)** for Windows x64 (unsigned preview) | [Release notes](https://github.com/Spleeen/Quitter/releases/tag/v2.13.1)

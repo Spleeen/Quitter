@@ -1,4 +1,4 @@
-<!-- Quitter • installation Windows par utilisateur • 29/12/2026 -->
+<!-- Quitter Rust - MSI par utilisateur, mise à niveau de la version Qt - 01/01/2027 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
  <Package Name="Quitter" Manufacturer="Nicolas Richard" Version="$(var.Version)" Language="1036" Codepage="1252" Scope="perUser" InstallerVersion="500" UpgradeCode="{3ABF9B08-7743-4953-BA17-1D6551781888}">
  <MajorUpgrade DowngradeErrorMessage="Une version plus récente de Quitter est installée."/>
@@ -7,105 +7,14 @@
  <Property Id="ARPPRODUCTICON" Value="AppIcon"/>
  <StandardDirectory Id="ProgramMenuFolder"/>
  <StandardDirectory Id="LocalAppDataFolder"><Directory Id="UserPrograms" Name="Programs"><Directory Id="INSTALLFOLDER" Name="Quitter">
- <Directory Id="imageformats" Name="imageformats"/><Directory Id="platforms" Name="platforms"/><Directory Id="styles" Name="styles"/>
  </Directory></Directory></StandardDirectory>
  <Feature Id="Main" Title="Quitter" Level="1"><ComponentGroupRef Id="Files"/></Feature>
  <ComponentGroup Id="Files">
-  <Component Id="Bin0" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File0" Source="out\bin\libb2-1.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin1" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File1" Source="out\bin\libbrotlicommon.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin2" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File2" Source="out\bin\libbrotlidec.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin3" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File3" Source="out\bin\libbz2-1.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin4" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File4" Source="out\bin\libdouble-conversion.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin5" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File5" Source="out\bin\libfreetype-6.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin6" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File6" Source="out\bin\libgcc_s_seh-1.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin7" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File7" Source="out\bin\libglib-2.0-0.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin8" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File8" Source="out\bin\libgraphite2.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin9" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File9" Source="out\bin\libharfbuzz-0.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin10" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File10" Source="out\bin\libiconv-2.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin11" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File11" Source="out\bin\libicudt79.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin12" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File12" Source="out\bin\libicuin79.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin13" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File13" Source="out\bin\libicuuc79.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin14" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File14" Source="out\bin\libintl-8.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin15" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File15" Source="out\bin\libmd4c.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin16" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File16" Source="out\bin\libpcre2-16-0.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin17" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File17" Source="out\bin\libpcre2-8-0.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin18" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File18" Source="out\bin\libpng16-16.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin19" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File19" Source="out\bin\libstdc++-6.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin20" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File20" Source="out\bin\libwinpthread-1.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin21" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File21" Source="out\bin\libz-1.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin22" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File22" Source="out\bin\libzstd.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin23" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File23" Source="out\bin\Qt6Core.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin24" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File24" Source="out\bin\Qt6Gui.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin25" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File25" Source="out\bin\Qt6Widgets.dll" KeyPath="yes"/>
-  </Component>
   <Component Id="Bin26" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="AppFile" Source="out\bin\Quitter.exe" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin27" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="File27" Source="out\bin\zlib1.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin28" Directory="imageformats" Guid="*">
-   <File Id="File28" Source="out\bin\imageformats\qico.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin29" Directory="platforms" Guid="*">
-   <File Id="File29" Source="out\bin\platforms\qwindows.dll" KeyPath="yes"/>
-  </Component>
-  <Component Id="Bin30" Directory="styles" Guid="*">
-   <File Id="File30" Source="out\bin\styles\qmodernwindowsstyle.dll" KeyPath="yes"/>
+   <File Id="AppFile" Source="Quitter.exe" KeyPath="yes"/>
   </Component>
   <Component Id="Notices" Directory="INSTALLFOLDER" Guid="*">
-   <File Id="NoticeFile" Source="out\bin\ThirdPartyNotices.txt" KeyPath="yes"/>
+   <File Id="NoticeFile" Source="ThirdPartyNotices.txt" KeyPath="yes"/>
   </Component>
   <Component Id="Menu" Directory="ProgramMenuFolder" Guid="5FAC10F6-4EF9-420F-A732-D05173B725F4">
    <Shortcut Id="Entry" Name="Quitter" Target="[#AppFile]" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon"/>

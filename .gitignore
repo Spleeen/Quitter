@@ -1,4 +1,8 @@
-# Quitter - exclusions du dépôt - 29/12/2026
+# Quitter - Rust et Win32, fichiers locaux et sorties de construction - 01/01/2027
+/Sources/target/
+/Sources/.cargo-home/
+__pycache__/
+*.pyc
 !/Build/
 /Build/*
 !/Build/README.md

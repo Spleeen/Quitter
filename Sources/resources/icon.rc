@@ -1,10 +1,11 @@
 // Quitter • icône et version Windows
-// Date : 26/12/2026
+// Date : 01/01/2027
 #include <winver.h>
 #define STR1(x) #x
 #define STR(x) STR1(x)
 #define APP_VERSION STR(VER_MAJOR) "." STR(VER_MINOR) "." STR(VER_PATCH)
 1 ICON "Quitter.ico"
+1 24 "app.manifest"
 1 VERSIONINFO
 FILEVERSION VER_MAJOR,VER_MINOR,VER_PATCH,0
 PRODUCTVERSION VER_MAJOR,VER_MINOR,VER_PATCH,0
